@@ -1,0 +1,56 @@
+
+<div class="page">
+  <div class="page-header">
+    <h2>My Books</h2>
+  </div>
+
+  <div class="state-block" *ngIf="loading">
+    <div class="spinner"></div>
+    <p>Loading your books...</p>
+  </div>
+
+  <div class="state-block error-block" *ngIf="!loading && loadError">
+    <p class="error">{{ loadError }}</p>
+    <button class="btn btn-primary" (click)="load()">Retry</button>
+  </div>
+
+  <div class="table-wrap" *ngIf="!loading && !loadError && borrowings.length > 0">
+    <table>
+      <thead>
+        <tr>
+          <th></th>
+          <th>Title</th>
+          <th>Author</th>
+          <th>Borrow Date</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let b of borrowings">
+          <td class="thumb-cell"><img class="thumb" [src]="imageUrl(b)" [alt]="b.book.title" /></td>
+          <td>{{ b.book.title }}</td>
+          <td>{{ b.book.author }}</td>
+          <td>{{ b.borrowDate | date: 'mediumDate' }}</td>
+          <td>
+            <span class="status-pill" [class.status-returned]="b.status === 'returned'">{{ b.status }}</span>
+          </td>
+          <td>
+            <button
+              class="btn btn-primary btn-sm"
+              *ngIf="b.status === 'borrowed'"
+              (click)="returnBook(b)"
+              [disabled]="returningId === b._id"
+            >
+              {{ returningId === b._id ? 'Returning...' : 'Return' }}
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="state-block" *ngIf="!loading && !loadError && borrowings.length === 0">
+    <p>You haven't borrowed any books yet.</p>
+  </div>
+</div>

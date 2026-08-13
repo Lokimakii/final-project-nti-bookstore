@@ -1,0 +1,547 @@
+<div class="page">
+
+  <!-- =========================
+       PAGE HEADER
+  ========================== -->
+
+  <div class="page-header">
+
+    <h2>
+      {{
+        viewMode === 'categories'
+          ? 'Browse by Category'
+          : (selectedCategory || 'All Books')
+      }}
+    </h2>
+
+    <p
+      class="page-subtitle"
+      *ngIf="
+        viewMode === 'list' &&
+        !loading &&
+        !loadError
+      "
+    >
+      {{ total }}
+      book{{ total === 1 ? '' : 's' }}
+      found
+    </p>
+
+  </div>
+
+
+  <!-- =========================
+       SEARCH BAR
+  ========================== -->
+
+  <div class="search-bar">
+
+    <input
+      type="text"
+      [(ngModel)]="searchTerm"
+      (keyup.enter)="onSearch()"
+      placeholder="Search by title or author..."
+    />
+
+    <button
+      class="btn btn-primary"
+      (click)="onSearch()"
+    >
+      Search
+    </button>
+
+  </div>
+
+
+  <!-- ==================================================
+       HOME / CATEGORIES VIEW
+  =================================================== -->
+
+  <ng-container
+    *ngIf="viewMode === 'categories'"
+  >
+
+    <!-- Loading Categories -->
+
+    <div
+      class="state-block"
+      *ngIf="statsLoading"
+    >
+
+      <div class="spinner"></div>
+
+      <p>
+        Loading categories...
+      </p>
+
+    </div>
+
+
+    <!-- Categories Error -->
+
+    <div
+      class="state-block error-block"
+      *ngIf="
+        !statsLoading &&
+        statsError
+      "
+    >
+
+      <p class="error">
+        {{ statsError }}
+      </p>
+
+      <button
+        class="btn btn-primary"
+        (click)="loadCategoryStats()"
+      >
+        Retry
+      </button>
+
+    </div>
+
+
+    <!-- =========================
+         CATEGORY CARDS
+    ========================== -->
+
+    <div
+      class="categories-grid"
+      *ngIf="!statsLoading && !statsError"
+    >
+
+
+      <!-- =====================
+           PROGRAMMING
+      ====================== -->
+
+      <div
+        class="category-card category-programming"
+        (click)="selectCategory('Programming')"
+      >
+
+        <div class="category-icon">
+          💻
+        </div>
+
+        <h3>
+          Programming
+        </h3>
+
+        <p>
+          Learn programming and modern technologies.
+        </p>
+
+        <div class="category-count">
+
+          {{ categoryStats['Programming'] || 0 }}
+
+          Books
+
+        </div>
+
+      </div>
+
+
+      <!-- =====================
+           BUSINESS
+      ====================== -->
+
+      <div
+        class="category-card category-business"
+        (click)="selectCategory('Business')"
+      >
+
+        <div class="category-icon">
+          💼
+        </div>
+
+        <h3>
+          Business
+        </h3>
+
+        <p>
+          Business, management and entrepreneurship.
+        </p>
+
+        <div class="category-count">
+
+          {{ categoryStats['Business'] || 0 }}
+
+          Books
+
+        </div>
+
+      </div>
+
+
+      <!-- =====================
+           SELF DEVELOPMENT
+      ====================== -->
+
+<div
+  class="category-card category-self-development"
+  (click)="selectCategory('Self-Development')"
+>
+  <div class="category-icon">🚀</div>
+
+  <h3>Self-Development</h3>
+
+  <p>
+    Improve yourself and build better habits.
+  </p>
+
+  <div class="category-count">
+    {{ categoryStats['Self-Development'] || 0 }} Books
+  </div>
+</div>
+
+
+      <!-- =====================
+           PSYCHOLOGY
+      ====================== -->
+
+      <div
+        class="category-card category-psychology"
+        (click)="selectCategory('Psychology')"
+      >
+
+        <div class="category-icon">
+          🧠
+        </div>
+
+        <h3>
+          Psychology
+        </h3>
+
+        <p>
+          Explore the human mind and behavior.
+        </p>
+
+        <div class="category-count">
+
+          {{ categoryStats['Psychology'] || 0 }}
+
+          Books
+
+        </div>
+
+      </div>
+
+
+      <!-- =====================
+           FANTASY
+      ====================== -->
+
+      <div
+        class="category-card category-fantasy"
+        (click)="selectCategory('Fantasy')"
+      >
+
+        <div class="category-icon">
+          ✨
+        </div>
+
+        <h3>
+          Fantasy
+        </h3>
+
+        <p>
+          Stories, imagination and fantastic worlds.
+        </p>
+
+        <div class="category-count">
+
+          {{ categoryStats['Fantasy'] || 0 }}
+
+          Books
+
+        </div>
+
+      </div>
+
+
+      <!-- =====================
+           ALL BOOKS
+      ====================== -->
+
+      <div
+        class="category-card category-all"
+        (click)="showAllBooks()"
+      >
+
+        <div class="category-icon">
+          📚
+        </div>
+
+        <h3>
+          All Books
+        </h3>
+
+        <p>
+          Explore all available books.
+        </p>
+
+        <div class="category-count">
+
+          {{ totalBooksCount }}
+
+          Books
+
+        </div>
+
+      </div>
+
+
+    </div>
+
+  </ng-container>
+
+
+  <!-- ==================================================
+       BOOK LIST VIEW
+  =================================================== -->
+
+  <ng-container
+    *ngIf="viewMode === 'list'"
+  >
+
+
+    <!-- Back Button -->
+
+    <button
+      type="button"
+      class="category-back-btn"
+      (click)="backToCategories()"
+    >
+
+      &larr;
+
+      All Categories
+
+    </button>
+
+
+    <!-- Loading Books -->
+
+    <div
+      class="state-block"
+      *ngIf="loading"
+    >
+
+      <div class="spinner"></div>
+
+      <p>
+        Loading books...
+      </p>
+
+    </div>
+
+
+    <!-- Books Error -->
+
+    <div
+      class="state-block error-block"
+      *ngIf="
+        !loading &&
+        loadError
+      "
+    >
+
+      <p class="error">
+        {{ loadError }}
+      </p>
+
+      <button
+        class="btn btn-primary"
+        (click)="loadBooks()"
+      >
+        Retry
+      </button>
+
+    </div>
+
+
+    <!-- Books Content -->
+
+    <ng-container
+      *ngIf="
+        !loading &&
+        !loadError
+      "
+    >
+
+
+      <!-- =====================
+           BOOK GRID
+      ====================== -->
+
+      <div
+        class="book-grid"
+        *ngIf="books.length > 0"
+      >
+
+        <a
+          class="book-card"
+          *ngFor="let book of books"
+          [routerLink]="[
+            '/books',
+            book._id
+          ]"
+        >
+
+          <!-- Book Cover -->
+
+          <div class="book-cover">
+
+            <img
+              [src]="imageUrl(book)"
+              [alt]="book.title"
+              loading="lazy"
+            />
+
+
+            <!-- Availability -->
+
+            <span
+              class="badge"
+              [class.badge-out]="
+                book.availableCopies === 0
+              "
+            >
+
+              {{
+                book.availableCopies === 0
+                  ? 'Unavailable'
+                  : (
+                      book.availableCopies +
+                      ' available'
+                    )
+              }}
+
+            </span>
+
+          </div>
+
+
+          <!-- Book Information -->
+
+          <div class="book-card-body">
+
+            <h3>
+              {{ book.title }}
+            </h3>
+
+            <p class="book-author">
+
+              by {{ book.author }}
+
+            </p>
+
+
+            <span
+              class="category-tag"
+              [ngClass]="
+                'category-' +
+                book.category.toLowerCase()
+              "
+            >
+
+              {{ book.category }}
+
+            </span>
+
+          </div>
+
+        </a>
+
+      </div>
+
+
+      <!-- =====================
+           NO BOOKS
+      ====================== -->
+
+      <div
+        class="state-block"
+        *ngIf="books.length === 0"
+      >
+
+        <p>
+
+          No books found
+
+          {{
+            searchTerm
+              ? ' for "' +
+                searchTerm +
+                '"'
+              : ''
+          }}.
+
+        </p>
+
+      </div>
+
+
+      <!-- =====================
+           PAGINATION
+      ====================== -->
+
+      <nav
+        class="pagination"
+        *ngIf="pages > 1"
+      >
+
+
+        <!-- Previous -->
+
+        <button
+          class="page-btn"
+          (click)="goToPage(page - 1)"
+          [disabled]="page === 1"
+        >
+
+          &laquo;
+
+          Prev
+
+        </button>
+
+
+        <!-- Page Numbers -->
+
+        <button
+          class="page-btn"
+          *ngFor="let p of pageNumbers"
+          [class.active]="p === page"
+          (click)="goToPage(p)"
+        >
+
+          {{ p }}
+
+        </button>
+
+
+        <!-- Next -->
+
+        <button
+          class="page-btn"
+          (click)="goToPage(page + 1)"
+          [disabled]="page === pages"
+        >
+
+          Next
+
+          &raquo;
+
+        </button>
+
+
+      </nav>
+
+    </ng-container>
+
+  </ng-container>
+
+</div>

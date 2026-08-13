@@ -1,0 +1,97 @@
+
+<div class="page">
+  <div class="page-header">
+    <h2>Dashboard</h2>
+    <a routerLink="/admin-books" class="btn btn-outline">Manage Books</a>
+  </div>
+
+  <div class="state-block" *ngIf="loading">
+    <div class="spinner"></div>
+    <p>Loading dashboard...</p>
+  </div>
+
+  <div class="state-block error-block" *ngIf="!loading && loadError">
+    <p class="error">{{ loadError }}</p>
+    <button class="btn btn-primary" (click)="load()">Retry</button>
+  </div>
+
+  <ng-container *ngIf="!loading && !loadError && stats">
+    <div class="stat-grid">
+      <div class="stat-card stat-blue">
+        <span class="stat-label">Total Books</span>
+        <span class="stat-value">{{ stats.totalBooks }}</span>
+      </div>
+      <div class="stat-card stat-purple">
+        <span class="stat-label">Total Users</span>
+        <span class="stat-value">{{ stats.totalUsers }}</span>
+      </div>
+      <div class="stat-card stat-orange">
+        <span class="stat-label">Currently Borrowed</span>
+        <span class="stat-value">{{ stats.activeBorrowings }}</span>
+      </div>
+      <div class="stat-card stat-green">
+        <span class="stat-label">Total Returned</span>
+        <span class="stat-value">{{ stats.totalReturned }}</span>
+      </div>
+    </div>
+
+    <div class="dashboard-row">
+      <div class="panel">
+        <h3>Copies Availability</h3>
+        <div class="progress-bar">
+          <div class="progress-fill" [style.width.%]="availablePercent"></div>
+        </div>
+        <p class="progress-caption">
+          {{ stats.availableCopies }} available / {{ stats.borrowedCopies }} borrowed
+          out of {{ stats.totalCopies }} total copies ({{ availablePercent }}% free)
+        </p>
+      </div>
+
+      <div class="panel">
+        <h3>Most Borrowed Books</h3>
+        <div class="mini-list" *ngIf="stats.mostBorrowed.length > 0; else noMostBorrowed">
+          <div class="mini-list-item" *ngFor="let b of stats.mostBorrowed">
+            <img class="thumb thumb-sm" [src]="imageUrl(b.coverImage)" [alt]="b.title" />
+            <div class="mini-list-text">
+              <strong>{{ b.title }}</strong>
+              <span>by {{ b.author }}</span>
+            </div>
+            <span class="badge-count">{{ b.borrowCount }}x</span>
+          </div>
+        </div>
+        <ng-template #noMostBorrowed>
+          <p class="muted">No borrowing activity yet.</p>
+        </ng-template>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Recent Activity</h3>
+      <div class="table-wrap" *ngIf="stats.recentBorrowings.length > 0; else noActivity">
+        <table>
+          <thead>
+            <tr>
+              <th>Book</th>
+              <th>User</th>
+              <th>Borrow Date</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let r of stats.recentBorrowings">
+              <td>{{ r.book?.title }}</td>
+              <td>{{ r.user?.name }}</td>
+              <td>{{ r.borrowDate | date: 'medium' }}</td>
+              <td>
+                <span class="status-pill" [class.status-returned]="r.status === 'returned'">{{ r.status }}</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <ng-template #noActivity>
+        <p class="muted">No activity yet.</p>
+      </ng-template>
+    </div>
+  </ng-container>
+</div>

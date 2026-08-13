@@ -1,0 +1,36 @@
+<div class="page">
+  <a routerLink="/books" class="back-link">&larr; Back to Books</a>
+
+  <div class="state-block" *ngIf="loading">
+    <div class="spinner"></div>
+    <p>Loading...</p>
+  </div>
+
+  <p class="error" *ngIf="!loading && error && !book">{{ error }}</p>
+
+  <div class="book-details" *ngIf="!loading && book">
+    <div class="book-details-cover">
+      <img [src]="imageUrl()" [alt]="book.title" />
+    </div>
+
+    <div class="book-details-info">
+      <h2>{{ book.title }}</h2>
+      <p class="book-author">by {{ book.author }}</p>
+      <span class="category-tag" [ngClass]="'category-' + book.category.toLowerCase()">{{ book.category }}</span>
+
+      <p class="book-description">{{ book.description || 'No description available.' }}</p>
+
+      <p class="availability" [class.unavailable]="book.availableCopies === 0">
+        <strong>Availability:</strong>
+        {{ book.availableCopies }} / {{ book.totalCopies }} copies available
+      </p>
+
+      <p class="success" *ngIf="message">{{ message }}</p>
+      <p class="error" *ngIf="error">{{ error }}</p>
+
+      <button class="btn btn-primary" (click)="borrow()" [disabled]="book.availableCopies === 0 || borrowing">
+        {{ borrowing ? 'Borrowing...' : (book.availableCopies === 0 ? 'Not Available' : 'Borrow this book') }}
+      </button>
+    </div>
+  </div>
+</div>
